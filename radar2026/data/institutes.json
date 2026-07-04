@@ -1,0 +1,11 @@
+[
+  {"nome": "Genial/Quaest", "metodologia": "presencial", "erro_2022": 2.4, "registrado_tse": true},
+  {"nome": "Datafolha", "metodologia": "presencial", "erro_2022": 2.8, "registrado_tse": true},
+  {"nome": "AtlasIntel", "metodologia": "painel_online", "erro_2022": 1.4, "registrado_tse": true},
+  {"nome": "PoderData", "metodologia": "telefonica", "erro_2022": 3.2, "registrado_tse": true},
+  {"nome": "Real Time Big Data", "metodologia": "telefonica", "erro_2022": 3.0, "registrado_tse": true},
+  {"nome": "Parana Pesquisas", "metodologia": "telefonica", "erro_2022": 3.5, "registrado_tse": true},
+  {"nome": "Gerp", "metodologia": "telefonica", "erro_2022": 3.5, "registrado_tse": true},
+  {"nome": "Indexa", "metodologia": "telefonica", "erro_2022": 3.0, "registrado_tse": true},
+  {"nome": "Nexus/BTG", "metodologia": "telefonica", "erro_2022": 2.8, "registrado_tse": true}
+]

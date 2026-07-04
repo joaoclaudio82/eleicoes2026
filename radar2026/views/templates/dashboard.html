@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar Eleitoral 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Archivo:wght@400;600&display=swap');
+  :root { --ink:#101C33; --papel:#EDEFF3; --borda:#D8DCE3; --cinza:#5B6577; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--papel); color:var(--ink); font:15px/1.55 'Archivo',system-ui,sans-serif; }
+  .num { font-variant-numeric:tabular-nums; }
+  h1,h2 { font-family:'Barlow Condensed',sans-serif; text-transform:uppercase; letter-spacing:.04em; }
+  header { background:var(--ink); color:var(--papel); padding:26px 24px; }
+  .wrap { max-width:1000px; margin:0 auto; padding:0 24px; }
+  header h1 { margin:0; font-size:34px; font-weight:800; }
+  .sub { font-size:13px; opacity:.75; margin-top:4px; }
+  .placar { display:flex; gap:34px; margin-top:18px; flex-wrap:wrap; }
+  .placar .valor { font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:54px; line-height:1; color:#fff; }
+  .placar .faixa { height:5px; width:120px; border-radius:2px; margin-top:6px; }
+  .placar small { display:block; font-size:12px; opacity:.75; margin-top:6px; }
+  section { background:#fff; border:1px solid var(--borda); border-radius:8px; padding:18px 20px; margin:16px 0; }
+  section h2 { margin:0 0 10px; font-size:20px; font-weight:800; }
+  .nota { font-size:12px; color:var(--cinza); }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th { text-align:left; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--cinza); padding:8px 10px; background:#F4F6F9; }
+  td { padding:8px 10px; border-top:1px solid #EDEFF3; }
+  .tabs a { font:800 17px 'Barlow Condensed',sans-serif; text-transform:uppercase; letter-spacing:.06em; color:var(--cinza); text-decoration:none; padding:8px 14px; border-bottom:4px solid transparent; }
+  .tabs a.on { color:var(--ink); border-color:var(--ink); }
+  .grade-uf { display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:8px; }
+  .uf { border-radius:6px; padding:8px 10px; color:#fff; }
+  .uf b { font-family:'Barlow Condensed',sans-serif; font-size:18px; }
+  .uf small { display:block; font-size:11px; opacity:.9; }
+  .alerta { background:#FFF4E5; border:1px solid #E8A13D; border-radius:6px; padding:8px 12px; font-size:13px; margin:6px 0; }
+  .duo { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:760px){ .duo { grid-template-columns:1fr; } }
+  svg { width:100%; height:auto; display:block; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>Radar Eleitoral 2026</h1>
+    <div class="sub">Presidência da República · cenário Lula × Flávio Bolsonaro · agregador bayesiano · {{ vm.turno }}º turno</div>
+    <div class="placar">
+      {% for c in vm.placar %}
+      <div>
+        <small style="letter-spacing:.08em;text-transform:uppercase">{{ c.rotulo }}</small>
+        <div class="valor num">{% if c.media is not none %}{{ '%.1f'|format(c.media) }}<span style="font-size:22px;opacity:.6">%</span>{% else %}–{% endif %}</div>
+        <div class="faixa" style="background: {{ c.cor if c.media is not none else '#666' }}"></div>
+        {% if c.media is not none %}
+        <small class="num">IC95 hoje: {{ '%.1f'|format(c.ic[0]) }}–{{ '%.1f'|format(c.ic[1]) }} · projeção 04/out: {{ '%.1f'|format(c.proj) }} ({{ '%.1f'|format(c.proj_ic[0]) }}–{{ '%.1f'|format(c.proj_ic[1]) }})</small>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section>
+    <div class="tabs" style="margin-bottom:12px">
+      <a href="/?turno=1" class="{{ 'on' if vm.turno == 1 }}">1º turno</a>
+      <a href="/?turno=2" class="{{ 'on' if vm.turno == 2 }}">2º turno</a>
+    </div>
+    <h2>Série agregada e intervalo de credibilidade</h2>
+    {{ vm.grafico | safe }}
+    <p class="nota">Pontos: pesquisas corrigidas pelo instituto de origem · linha: suporte latente (Kalman + house effects) · faixa: IC de 95%. Pesquisas retratam o momento, não preveem o resultado.</p>
+  </section>
+
+  <section>
+    <h2>Simulação Monte Carlo — 2º turno ({{ "{:,}".format(vm.montecarlo.n).replace(',','.') }} cenários)</h2>
+    <div class="duo">
+      <div>
+        <p class="num" style="font-size:17px">
+          Probabilidade de vitória em votos válidos:<br>
+          <b style="color:{{ vm.cores.Lula }}">Lula {{ vm.montecarlo.prob_lula }}%</b> ·
+          <b style="color:{{ vm.cores.Flavio }}">Flávio {{ vm.montecarlo.prob_flavio }}%</b>
+        </p>
+        <p class="nota num">Média simulada: Lula {{ vm.montecarlo.media_lula }}% × Flávio {{ vm.montecarlo.media_flavio }}% ·
+        faixa de 90% para Lula: {{ vm.montecarlo.faixa_lula[0] }}–{{ vm.montecarlo.faixa_lula[1] }}%.</p>
+        <p class="nota">Migração do voto órfão sorteada de uma Dirichlet; choque sistêmico correlacionado de ±2 pp reproduz o erro coletivo de pesquisas observado em 2022.</p>
+      </div>
+      <div>{{ vm.montecarlo.grafico | safe }}</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Qualidade dos institutos e house effects</h2>
+    <div class="duo">
+      <div>
+        <table>
+          <tr><th>Instituto</th><th>Score</th><th>TSE</th><th>Metodologia</th><th>Erro 2022</th></tr>
+          {% for r in vm.ranking %}
+          <tr><td>{{ r.instituto }}</td><td class="num"><b>{{ r.score }}</b>/10</td>
+              <td>{{ '✔' if r.tse else '—' }}</td><td>{{ r.metodologia }}</td>
+              <td class="num">{{ r.erro_2022 }} pp</td></tr>
+          {% endfor %}
+        </table>
+      </div>
+      <div>
+        <table>
+          <tr><th>Instituto</th><th>Viés p/ Lula</th><th>Viés p/ Flávio</th></tr>
+          {% for h in vm.house_effects %}
+          <tr><td>{{ h.instituto }}</td>
+              <td class="num">{{ '%+.1f'|format(h.Lula) if h.Lula is not none else '—' }} pp</td>
+              <td class="num">{{ '%+.1f'|format(h.Flavio) if h.Flavio is not none else '—' }} pp</td></tr>
+          {% endfor %}
+        </table>
+        <p class="nota">Viés estimado com shrinkage bayesiano; soma zero entre institutos.</p>
+      </div>
+    </div>
+    {% for a in vm.alertas %}<div class="alerta">⚠ {{ a }}</div>{% endfor %}
+    {% if not vm.alertas %}<p class="nota">Nenhuma pesquisa destoante (|z| > 2,5) na base atual.</p>{% endif %}
+  </section>
+
+  <section>
+    <h2>Cenário estadual × colégio eleitoral</h2>
+    <p class="num">Agregado nacional em votos válidos:
+      <b style="color:{{ vm.cores.Lula }}">Lula {{ vm.estados.nacional.lula_validos }}%</b> ×
+      <b style="color:{{ vm.cores.Flavio }}">Flávio {{ vm.estados.nacional.flavio_validos }}%</b>
+      <span class="nota">· pesquisas estaduais cobrem {{ vm.estados.nacional.cobertura_pesquisas }}% do eleitorado; demais estados projetados de 2022 com amortecimento.</span>
+    </p>
+    <div class="grade-uf">
+      {% for e in vm.estados.tiles %}
+      <div class="uf num" style="background: {{ vm.cores.Lula if e.vantagem > 0 else vm.cores.Flavio }}; opacity: {{ 0.45 + (e.vantagem|abs / 40 if e.vantagem|abs < 22 else 0.55) }}">
+        <b>{{ e.uf }}</b> <span>{{ '%+.0f'|format(e.vantagem) }}</span>
+        <small>{{ e.eleitorado }} mi · {{ 'pesquisa' if e.fonte == 'pesquisa' else '2022*' }}</small>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section>
+    <h2>Sentimento nas manchetes × pesquisas</h2>
+    {{ vm.sentimento.grafico | safe }}
+    <table style="margin-top:10px">
+      <tr><th>Candidato</th><th>Semanas com notícias</th><th>Correlação Δtom × Δsuporte</th></tr>
+      {% for b in vm.sentimento.blocos %}
+      <tr><td>{{ b.rotulo }}</td><td class="num">{{ b.n_semanas }}</td>
+          <td class="num">{{ b.correlacao if b.correlacao is not none else 'série insuficiente' }}</td></tr>
+      {% endfor %}
+    </table>
+    <p class="nota">Classificador léxico PT-BR por padrão; a interface aceita o seu BERT português ajustado por injeção de dependência. A amostra de manchetes é ilustrativa — conecte um coletor real (RSS/GDELT) em produção.</p>
+  </section>
+
+  <section>
+    <h2>Pesquisas na base — {{ vm.turno }}º turno</h2>
+    <table>
+      <tr><th>Data</th><th>Instituto</th><th>Lula</th><th>Flávio</th><th>Amostra</th><th>Margem</th><th>Metodologia</th></tr>
+      {% for p in vm.pesquisas %}
+      <tr><td class="num">{{ p.data }}</td><td>{{ p.instituto }}</td>
+          <td class="num" style="color:{{ vm.cores.Lula }}"><b>{{ p.lula }}%</b></td>
+          <td class="num" style="color:{{ vm.cores.Flavio }}"><b>{{ p.flavio }}%</b></td>
+          <td class="num">{{ p.amostra }}</td><td class="num">±{{ p.margem }}</td><td>{{ p.metodologia }}</td></tr>
+      {% endfor %}
+    </table>
+    <p class="nota">Complete a série com <code>python scripts/atualizar_pesquisas.py</code> (busca via API da Anthropic com web search).</p>
+  </section>
+
+</div>
+</body>
+</html>
